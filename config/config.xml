@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- https://doc.qt.io/qtinstallerframework/ifw-globalconfig.html -->
+<Installer>
+    <Name>Muffin</Name>
+    <Version>1.0.0</Version>
+    <Title>Muffin Installer</Title>
+    <Publisher>Kiyotoko</Publisher>
+    <ProductUrl>https://github.com/Kiyotoko/muffin</ProductUrl>
+    <StartMenuDir>Muffin</StartMenuDir>
+    <TargetDir>@HomeDir@/Muffin</TargetDir>
+    <AdminTargetDir>@RootDir@/Muffin</AdminTargetDir>
+    <RunProgram>@TargetDir@/Muffin</RunProgram>
+    <WizardStyle>Modern</WizardStyle>
+    <SupportsModify>true</SupportsModify>
+
+    <RemoteRepositories>
+    </RemoteRepositories>
+
+    <AllowNonAsciiCharacters>true</AllowNonAsciiCharacters>
+</Installer>
