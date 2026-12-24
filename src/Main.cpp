@@ -6,11 +6,13 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QMessageBox>
 #include <QMessageLogContext>
 #include <QObject>
 #include <QProcess>
 #include <QString>
+#include <QStyleHints>
 #include <QtLogging>
 #include <Reflector.hpp>
 #include <rfl/DefaultVal.hpp>
@@ -99,10 +101,19 @@ int main(int argc, char* argv[]) {
     app.setFont(font);
 
     Q_INIT_RESOURCE(breeze);
-    QFile file(":/dark/stylesheet.qss");
-    file.open(QFile::ReadOnly | QFile::Text);
-    QTextStream stream(&file);
-    app.setStyleSheet(stream.readAll());
+    auto updateTheme = [&app](Qt::ColorScheme scheme) -> void {
+        QString path = scheme != Qt::ColorScheme::Dark
+                           ? ":/light/stylesheet.qss"
+                           : ":/dark/stylesheet.qss";
+        QFile file(path);
+        if (file.open(QFile::ReadOnly | QFile::Text)) {
+            QTextStream stream(&file);
+            app.setStyleSheet(stream.readAll());
+        }
+    };
+    updateTheme(QGuiApplication::styleHints()->colorScheme());
+    QWidget::connect(QGuiApplication::styleHints(),
+        &QStyleHints::colorSchemeChanged, &app, updateTheme);
 
     loadConfig();
 

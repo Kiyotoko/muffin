@@ -19,6 +19,8 @@ class MainWindow : public QMainWindow {
 
     ~MainWindow();
 
+    void toggleTheme();
+
    signals:
     /** Tell previews that they can find their package. */
     void find();

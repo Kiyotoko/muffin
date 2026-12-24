@@ -1,5 +1,6 @@
 #include <AppPreview.hpp>
 #include <QFileInfo>
+#include <QFont>
 #include <QProcess>
 #include <QPushButton>
 #include <QtLogging>
@@ -10,8 +11,19 @@
 AppPreview::AppPreview(std::shared_ptr<AppConfig> config, QWidget* parent)
     : config(config), QWidget(parent), ui(new Ui::AppPreview) {
     ui->setupUi(this);
+
     ui->title->setText(config->title);
+    ui->title->setWordWrap(true);
+    QFont font("Segoe UI", 20);
+    ui->title->setFont(font);
+
+    QFont italic("Segoe UI", 9, -1, true);
+    ui->version->setFont(italic);
+
     ui->description->setText(config->description);
+    ui->description->setWordWrap(true);
+    ui->description->setTextFormat(Qt::MarkdownText);
+
     connect(ui->start, &QPushButton::clicked, this,
         [this](bool _checked) -> void { this->start(); });
     connect(ui->stop, &QPushButton::clicked, this,
@@ -22,8 +34,6 @@ AppPreview::AppPreview(std::shared_ptr<AppConfig> config, QWidget* parent)
         [this](bool _checked) -> void { this->update(); });
     connect(ui->remove, &QPushButton::clicked, this,
         [this](bool _checked) -> void { this->remove(); });
-    connect(ui->refresh, &QPushButton::clicked, this,
-        [this](bool _checked) -> void { emit this->refresh(); });
     find();
 }
 
@@ -51,9 +61,9 @@ void AppPreview::updateControls() {
     ui->version->setText("");
     if (auto pkg = package) {
         if (auto version = (*pkg)->installedVersion.value()) {
-            ui->version->setText("Installed version: " + *version);
+            ui->version->setText("Installed Version: " + *version);
         } else {
-            ui->version->setText("Not installed");
+            ui->version->setText("Not Installed");
         }
     }
 }

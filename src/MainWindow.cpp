@@ -3,7 +3,9 @@
 #include <MainWindow.hpp>
 #include <Packages.hpp>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QProcess>
+#include <QStyleHints>
 #include <QtLogging>
 #include <Reflector.hpp>
 #include <rfl/xml.hpp>
@@ -31,10 +33,33 @@ MainWindow::MainWindow(QWidget* parent)
         previews.insert(config->name, index);
     }
     ui->apps->addStretch();
+
+    connect(ui->refresh, &QPushButton::clicked, this,
+        [this](bool _checked) -> void { this->refresh(); });
+    connect(ui->theme, &QPushButton::clicked, this,
+        [this](bool _checked) -> void { this->toggleTheme(); });
+    auto updateTheme = [this](Qt::ColorScheme scheme) -> void {
+        QString path = scheme != Qt::ColorScheme::Dark
+                           ? ":/assets/icons/dark_mode.svg"
+                           : ":/assets/icons/light_mode.svg";
+        QIcon icon(path);
+        this->ui->theme->setIcon(icon);
+    };
+    updateTheme(QGuiApplication::styleHints()->colorScheme());
+    QWidget::connect(QGuiApplication::styleHints(),
+        &QStyleHints::colorSchemeChanged, this, updateTheme);
+
     refresh();
 }
 
 MainWindow::~MainWindow() { delete ui; }
+
+void MainWindow::toggleTheme() {
+    auto scheme = QGuiApplication::styleHints()->colorScheme();
+    QGuiApplication::styleHints()->setColorScheme(
+        scheme != Qt::ColorScheme::Dark ? Qt::ColorScheme::Dark
+                                        : Qt::ColorScheme::Light);
+}
 
 void MainWindow::select(const QString& name) {
     if (previews.contains(name)) {
