@@ -16,6 +16,7 @@
 #include <QtLogging>
 #include <Reflector.hpp>
 #include <rfl/DefaultVal.hpp>
+#include <rfl/json.hpp>
 #include <rfl/toml.hpp>
 
 void debugMessageHandler(
@@ -36,6 +37,28 @@ void debugMessageHandler(
 
     QTextStream out(&debugFile);
     out << logMsg << '\n';
+}
+
+void loadApps(Config& config) {
+    auto path = (QCoreApplication::applicationDirPath() + "/Apps.json");
+    if (!QFileInfo(path).exists()) {
+        qWarning() << "Apps file not found, skipping";
+        return;
+    }
+    qInfo("Reading apps from: '%s'", qUtf8Printable(path));
+
+    auto result = rfl::json::load<std::vector<std::shared_ptr<AppConfig>>>(
+        path.toStdString());
+    if (!result) {
+        qWarning() << "JSON parsing failed:" << result.error().what();
+        return;
+    }
+
+    auto apps = result.value();
+    // Extend the config with the loaded apps.
+    config.apps.reserve(
+        config.apps.size() + distance(apps.begin(), apps.end()));
+    config.apps.insert(config.apps.end(), apps.begin(), apps.end());
 }
 
 void loadConfig() {
@@ -79,6 +102,7 @@ void loadConfig() {
     }
 
     auto config = result.value();
+    loadApps(config);
     getConfigLock().set(config);
 }
 

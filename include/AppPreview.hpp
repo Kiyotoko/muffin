@@ -43,7 +43,8 @@ class AppPreview : public QWidget {
 
     inline bool canStart() {
         auto path = config->program;
-        return process == nullptr && QFileInfo(path).exists();
+        return process == nullptr && path.has_value() &&
+               QFileInfo(*path).exists();
     }
 
     inline bool canStop() { return process != nullptr; }

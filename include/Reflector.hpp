@@ -1,9 +1,8 @@
 #pragma once
 
-#include <QColor>
-#include <QRegularExpression>
 #include <QString>
 #include <rfl.hpp>
+#include <vector>
 
 namespace rfl {
 template <>
@@ -18,26 +17,23 @@ struct Reflector<QString> {
 };
 
 template <>
-struct Reflector<QColor> {
-    using ReflType = std::string;
+struct Reflector<QStringList> {
+    using ReflType = std::vector<std::string>;
 
-    static QColor to(const ReflType& v) noexcept {
-        return QColor(QString::fromStdString(v));
+    static QStringList to(const ReflType& v) noexcept {
+        QStringList list;
+        for (auto string : v) {
+            list << QString::fromStdString(string);
+        }
+        return list;
     }
 
-    static ReflType from(const QColor& v) { return v.name().toStdString(); }
-};
-
-template <>
-struct Reflector<QRegularExpression> {
-    using ReflType = std::string;
-
-    static QRegularExpression to(const ReflType& v) noexcept {
-        return QRegularExpression(QString::fromStdString(v));
-    }
-
-    static ReflType from(const QRegularExpression& v) {
-        return v.pattern().toStdString();
+    static ReflType from(const QStringList& v) {
+        std::vector<std::string> vec;
+        for (auto string : v) {
+            vec.push_back(string.toStdString());
+        }
+        return vec;
     }
 };
 }  // namespace rfl

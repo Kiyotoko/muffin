@@ -4,6 +4,8 @@
 #include <QIcon>
 #include <QProcess>
 #include <QPushButton>
+#include <QString>
+#include <QStringList>
 #include <QtLogging>
 #include <functional>
 #include <initializer_list>
@@ -159,10 +161,13 @@ void AppPreview::stop() {
 }
 
 void AppPreview::start() {
-    // TODO: add args
-    process = exec(this->config->program, {}, [this]() {
-        process = nullptr;
+    if (auto program = this->config->program) {
+        auto args = this->config->args;
+        process =
+            exec(*program, args.has_value() ? *args : QStringList(), [this]() {
+                process = nullptr;
+                updateControls();
+            });
         updateControls();
-    });
-    updateControls();
+    }
 }
