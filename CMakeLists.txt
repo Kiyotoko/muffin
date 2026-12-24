@@ -101,14 +101,20 @@ install(TARGETS Muffin
 
 # Resources:
 set(resource_files
+    assets/icons/dark/delete.svg
+    assets/icons/dark/install.svg
+    assets/icons/dark/play.svg
+    assets/icons/dark/refresh.svg
+    assets/icons/dark/stop.svg
+    assets/icons/dark/update.svg
+    assets/icons/light/delete.svg
+    assets/icons/light/install.svg
+    assets/icons/light/play.svg
+    assets/icons/light/refresh.svg
+    assets/icons/light/stop.svg
+    assets/icons/light/update.svg
     assets/icons/dark_mode.svg
-    assets/icons/delete.svg
-    assets/icons/install.svg
     assets/icons/light_mode.svg
-    assets/icons/play.svg
-    assets/icons/refresh.svg
-    assets/icons/stop.svg
-    assets/icons/update.svg
     assets/Muffin.toml
 )
 

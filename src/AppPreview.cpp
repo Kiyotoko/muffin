@@ -1,10 +1,12 @@
 #include <AppPreview.hpp>
 #include <QFileInfo>
 #include <QFont>
+#include <QIcon>
 #include <QProcess>
 #include <QPushButton>
 #include <QtLogging>
 #include <functional>
+#include <initializer_list>
 
 #include "ui_AppPreview.h"
 
@@ -17,7 +19,7 @@ AppPreview::AppPreview(std::shared_ptr<AppConfig> config, QWidget* parent)
     QFont font("Segoe UI", 20);
     ui->title->setFont(font);
 
-    QFont italic("Segoe UI", 9, -1, true);
+    QFont italic("Segoe UI", 11, -1, true);
     ui->version->setFont(italic);
 
     ui->description->setText(config->description);
@@ -34,6 +36,34 @@ AppPreview::AppPreview(std::shared_ptr<AppConfig> config, QWidget* parent)
         [this](bool _checked) -> void { this->update(); });
     connect(ui->remove, &QPushButton::clicked, this,
         [this](bool _checked) -> void { this->remove(); });
+
+    auto updateTheme = [this](Qt::ColorScheme scheme) -> void {
+        struct ThemeIcon {
+            QPushButton* button;
+            QString dark;
+            QString light;
+        };
+        for (ThemeIcon themeIcon : std::initializer_list<ThemeIcon>{
+                 {this->ui->start, ":/assets/icons/dark/play.svg",
+                     ":/assets/icons/light/play.svg"},
+                 {this->ui->stop, ":/assets/icons/dark/stop.svg",
+                     ":/assets/icons/light/stop.svg"},
+                 {this->ui->install, ":/assets/icons/dark/install.svg",
+                     ":/assets/icons/light/install.svg"},
+                 {this->ui->update, ":/assets/icons/dark/update.svg",
+                     ":/assets/icons/light/update.svg"},
+                 {this->ui->remove, ":/assets/icons/dark/delete.svg",
+                     ":/assets/icons/light/delete.svg"},
+             }) {
+            QString path = (scheme != Qt::ColorScheme::Dark) ? themeIcon.light
+                                                             : themeIcon.dark;
+            QIcon icon(path);
+            themeIcon.button->setIcon(icon);
+        }
+    };
+    updateTheme(QGuiApplication::styleHints()->colorScheme());
+    QWidget::connect(QGuiApplication::styleHints(),
+        &QStyleHints::colorSchemeChanged, this, updateTheme);
     find();
 }
 

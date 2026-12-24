@@ -63,7 +63,7 @@
                         </property>
                         <property name="icon">
                           <iconset resource="resources.qrc">
-                            <normaloff>:/assets/icons/refresh.svg</normaloff>
+                            <normaloff>:/assets/icons/light/refresh.svg</normaloff>
                           </iconset>
                         </property>
                       </widget>
@@ -75,7 +75,7 @@
                         </property>
                         <property name="icon">
                           <iconset resource="resources.qrc">
-                            <normaloff>:/assets/icons/light_mode.svg</normaloff>
+                            <normaloff>:/assets/icons/dark_mode.svg</normaloff>
                           </iconset>
                         </property>
                       </widget>
@@ -84,7 +84,14 @@
                 </widget>
               </item>
               <item>
-                <widget class="QStackedWidget" name="preview" />
+                <widget class="QStackedWidget" name="preview">
+                  <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                    </sizepolicy>
+                  </property>
+                </widget>
               </item>
             </layout>
           </widget>

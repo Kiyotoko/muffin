@@ -4,10 +4,13 @@
 #include <Packages.hpp>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QProcess>
+#include <QPushButton>
 #include <QStyleHints>
 #include <QtLogging>
 #include <Reflector.hpp>
+#include <initializer_list>
 #include <rfl/xml.hpp>
 
 #include "ui_MainWindow.h"
@@ -18,7 +21,7 @@ MainWindow::MainWindow(QWidget* parent)
 
     ui->gridLayout->setColumnStretch(0, 1);
     ui->gridLayout->setColumnStretch(1, 4);
-    ui->centralwidget->setMinimumSize(400, 300);
+    ui->centralwidget->setMinimumSize(240, 160);
     for (auto config : getConfigLock().get()->apps) {
         qDebug() << "Creating app:" << config->name;
 
@@ -39,11 +42,21 @@ MainWindow::MainWindow(QWidget* parent)
     connect(ui->theme, &QPushButton::clicked, this,
         [this](bool _checked) -> void { this->toggleTheme(); });
     auto updateTheme = [this](Qt::ColorScheme scheme) -> void {
-        QString path = scheme != Qt::ColorScheme::Dark
-                           ? ":/assets/icons/dark_mode.svg"
-                           : ":/assets/icons/light_mode.svg";
-        QIcon icon(path);
-        this->ui->theme->setIcon(icon);
+        struct ThemeIcon {
+            QPushButton* button;
+            QString dark;
+            QString light;
+        };
+        for (ThemeIcon themeIcon : std::initializer_list<ThemeIcon>{
+                 {this->ui->refresh, ":/assets/icons/dark/refresh.svg",
+                     ":/assets/icons/light/refresh.svg"},
+                 {this->ui->theme, ":/assets/icons/light_mode.svg",
+                     ":/assets/icons/dark_mode.svg"}}) {
+            QString path = (scheme != Qt::ColorScheme::Dark) ? themeIcon.light
+                                                             : themeIcon.dark;
+            QIcon icon(path);
+            themeIcon.button->setIcon(icon);
+        }
     };
     updateTheme(QGuiApplication::styleHints()->colorScheme());
     QWidget::connect(QGuiApplication::styleHints(),
