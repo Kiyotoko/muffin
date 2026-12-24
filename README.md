@@ -1,8 +1,8 @@
-<center>
+<div align="center">
     <img src="./resources/icon.png">
     <h1>Muffin</h1>
-    <p><i>Application Launcher & Updater for the Qt Installerframework.</i></p>
-</center>
+    <i>Application Launcher & Updater for the Qt Installerframework.</i>
+</div>
 
 ## Quickstart
 
