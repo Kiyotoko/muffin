@@ -1,0 +1,9 @@
+[submodule "tomlplusplus"]
+	path = tomlplusplus
+	url = https://github.com/marzer/tomlplusplus.git
+[submodule "reflect-cpp"]
+	path = reflect-cpp
+	url = https://github.com/munich-data-engineering/reflect-cpp.git
+[submodule "pugixml"]
+	path = pugixml
+	url = https://github.com/zeux/pugixml
