@@ -98,6 +98,12 @@ int main(int argc, char* argv[]) {
     QFont font("Segoe UI", 11);
     app.setFont(font);
 
+    Q_INIT_RESOURCE(breeze);
+    QFile file(":/dark/stylesheet.qss");
+    file.open(QFile::ReadOnly | QFile::Text);
+    QTextStream stream(&file);
+    app.setStyleSheet(stream.readAll());
+
     loadConfig();
 
     MainWindow window;

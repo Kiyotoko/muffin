@@ -17,7 +17,8 @@ pacman -S --needed --noconfirm \
     mingw-w64-ucrt-x86_64-cmake \
     mingw-w64-ucrt-x86_64-git \
     mingw-w64-ucrt-x86_64-ninja \
-    mingw-w64-ucrt-x86_64-qt6-base
+    mingw-w64-ucrt-x86_64-qt6-base \
+    mingw-w64-ucrt-x86_64-qt6-svg
 ```
 
 > [!NOTE]
