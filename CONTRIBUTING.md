@@ -39,7 +39,8 @@ sudo apt-get install -y \
     libxcb-xkb-dev \
     qt6-base-dev \
     qt6-tools-dev \
-    qt6-tools-dev-tools
+    qt6-tools-dev-tools \
+    qt6-svg-dev
 ```
 
 ## Building the Project
