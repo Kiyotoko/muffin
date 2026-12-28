@@ -1,0 +1,21 @@
+# See https://github.com/actions/labeler
+
+assets:
+- changed-files:
+  - any-glob-to-any-file: "assets/**/*"
+
+ci:
+- any:
+  - head-branch: ["^ci/"]
+  - changed-files:
+    - any-glob-to-any-file: ".github/**/*"
+
+documentation:
+- changed-files:
+  - any-glob-to-any-file: "docs/**/*"  
+
+enhancement:
+ - head-branch: ["^feat/"]
+
+bug:
+ - head-branch: ["^fix/"]
