@@ -31,6 +31,11 @@ jobs:
             run: |
                 ./scripts/msys2/setup-ucrt.sh
 
+          - name: Add MSYS2 UCRT64 to PATH
+            shell: pwsh
+            run: |
+                echo "$env:RUNNER_TEMP\msys64\ucrt64\bin" >> $env:GITHUB_PATH
+
           - uses: jmarrec/setup-qtifw@v1.6.0
             with:
                 qtifw-version: '4.11'
