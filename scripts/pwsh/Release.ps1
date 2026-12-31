@@ -29,10 +29,47 @@ if ($Verbose) {
     $VerbosePreference = "Continue"
 }
 
+function Find-Executable {
+    param (
+        [Parameter(Mandatory)]
+        [string]$Name,
+
+        [Parameter(Mandatory)]
+        [string]$ScoopApp,
+
+        [Parameter(Mandatory)]
+        [string]$RelativePath
+    )
+
+    # Prefer executables available on PATH.
+    $command = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -First 1
+
+    if ($command) {
+        Write-Verbose "Using $Name from PATH: $($command.Source)"
+        return $command.Source
+    }
+
+    # Fall back to Scoop.
+    $scoopPath = Join-Path (scoop prefix $ScoopApp) $RelativePath
+
+    if (Test-Path $scoopPath) {
+        Write-Verbose "Using $Name from Scoop: $scoopPath"
+        return $scoopPath
+    }
+
+    throw "Unable to find '$Name' on PATH or in Scoop package '$ScoopApp'."
+}
+
 function Build() {
     Write-Verbose -Message "Build application."
     $env:CHERE_INVOKING = 'yes'
-    $msys_bash = (Join-Path (scoop prefix msys2) "usr\bin\bash.exe")
+    
+    $msys_bash = Find-Executable `
+        -Name "bash.exe" `
+        -ScoopApp "msys2" `
+        -RelativePath "usr\bin\bash.exe"
+
     $env:MSYSTEM = 'UCRT64' # https://www.msys2.org/docs/environments/
     & $msys_bash -lc 'ninja -C build'
 }
@@ -40,9 +77,12 @@ function Build() {
 function Deploy() {
     Write-Verbose -Message "Deploy DLLs."
     # Path to the Win Deploy
-    $wdp=(Join-Path (scoop prefix "msys2") "ucrt64/bin")
+    $wdp = Split-Path (Find-Executable `
+            -Name "windeployqt.exe" `
+            -ScoopApp "msys2" `
+            -RelativePath "ucrt64\bin\windeployqt.exe")
     # Path to the binary package
-    $package_bin=".\packages\io.github.kiyotoko.muffin\data\"
+    $package_bin = ".\packages\io.github.kiyotoko.muffin\data\"
 
     If (-not(test-path -Path $package_bin)) {
         New-Item $package_bin -Type Directory
@@ -81,24 +121,37 @@ function Deploy() {
 }
 
 function Installer() {
-    # Path to the Qt Binary Creator
-    $ifw=(Join-Path (scoop prefix "qtifw") "bin")
+    $binarycreator = Find-Executable `
+        -Name "binarycreator.exe" `
+        -ScoopApp "qtifw" `
+        -RelativePath "bin\binarycreator.exe"
+
+    $installerbase = Find-Executable `
+        -Name "installerbase.exe" `
+        -ScoopApp "qtifw" `
+        -RelativePath "bin\installerbase.exe"
 
     Write-Verbose -Message "Assemble packages to installer."
-    & (Join-Path $ifw "binarycreator.exe") -c ".\config\config.xml" -p .\packages\ -t (Join-Path $ifw "installerbase.exe") MuffinInstaller.exe
+
+    & $binarycreator `
+        -c ".\config\config.xml" `
+        -p .\packages\ `
+        -t $installerbase `
+        MuffinInstaller.exe
 }
 
 function Repository() { 
     # Path to the Qt Binary Creator
-    $ifw=(Join-Path (scoop prefix "qtifw") "bin")
+    $repogen = Find-Executable `
+        -Name "repogen.exe" `
+        -ScoopApp "qtifw" `
+        -RelativePath "bin\repogen.exe"
 
     $repo = ".\repository"
     Remove-Item $repo -Recurse -Force -ErrorAction SilentlyContinue
 
     Write-Verbose -Message "Generate package repository."
-    & (Join-Path $ifw "repogen.exe") `
-        -p ".\packages\" `
-        $repo
+    & $repogen -p ".\packages\" $repo
 }
 
 if ($Build) {

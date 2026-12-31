@@ -1,0 +1,88 @@
+name: MSYS2
+on:
+    push:
+        branches:
+          - main
+        tags:
+          - 'v*'
+    pull_request:
+        branches:
+          - main
+
+permissions:
+    contents: write
+    issues: write
+
+jobs:
+    msys2-ucrt64:
+        runs-on: windows-latest
+        outputs:
+            artifact-url: ${{ steps.artifact.outputs.artifact-url }}
+        steps:
+          - uses: actions/checkout@v7
+            with:
+                submodules: recursive
+          - uses: msys2/setup-msys2@v2
+            with:
+                msystem: UCRT64
+                update: true
+          - name: Build with MSYS2 UCRT
+            shell: msys2 {0}
+            run: |
+                ./scripts/msys2/setup-ucrt.sh
+
+          - uses: jmarrec/setup-qtifw@v1.6.0
+            with:
+                qtifw-version: '4.11'
+          - name: Create QtIFW Installer
+            shell: pwsh
+            run: |
+                .\scripts\pwsh\Release.ps1 -Deploy -Installer -Verbose
+
+          - uses: actions/upload-artifact@v7
+            id: artifact
+            with:
+                name: MuffinInstaller
+                if-no-files-found: error
+                path: MuffinInstaller.exe
+
+    comment:
+        runs-on: ubuntu-latest
+        needs: msys2-ucrt64
+        if: github.event_name == 'pull_request'
+
+        steps:
+          - name: Find Comment
+            uses: peter-evans/find-comment@v3
+            id: fc
+            with:
+                token: "${{ secrets.GITHUB_TOKEN }}"
+                issue-number: ${{ github.event.pull_request.number }}
+                comment-author: 'github-actions[bot]'
+                body-includes: A new installer was created or updated.
+
+          - name: Create comment
+            uses: peter-evans/create-or-update-comment@v5
+            with:
+                comment-id: ${{ steps.fc.outputs.comment-id }}
+                issue-number: ${{ github.event.pull_request.number }}
+                body: |
+                    A new installer was created or updated.
+                    The installer can be found [here](${{ needs.msys2-ucrt64.outputs.artifact-url }}).
+
+    release:
+        runs-on: ubuntu-latest
+        needs: msys2-ucrt64
+        if: github.ref_type == 'tag'
+
+        steps:
+          - name: Download installer
+            uses: actions/download-artifact@v7
+            with:
+                name: MuffinInstaller
+
+          - name: Publish GitHub Release
+            uses: softprops/action-gh-release@v3
+            with:
+                files: MuffinInstaller.exe
+                generate_release_notes: true
