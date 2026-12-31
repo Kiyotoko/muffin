@@ -1,0 +1,6 @@
+# Ignore all packages that get created by users
+/*/
+# Don't ignore the package for the launcher itself
+!/io.github.kiyotoko.muffin/
+# All data packages are ignored
+/*/data/
